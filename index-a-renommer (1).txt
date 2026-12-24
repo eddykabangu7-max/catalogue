@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catalogue de pièces</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f6feb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pièces">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+
+<style>
+:root{--bg:#f5f4f0;--fg:#1d1d1f;--mut:#6b6b70;--card:#ffffff;--line:#e2e0da;--ac:#1f6feb;--bad:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--fg:#ececf0;--mut:#9a9aa3;--card:#202228;--line:#31343c;--ac:#5b9bff;--bad:#ff7b6b}}
+:root[data-theme="dark"]{--bg:#15161a;--fg:#ececf0;--mut:#9a9aa3;--card:#202228;--line:#31343c;--ac:#5b9bff;--bad:#ff7b6b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:12px 14px 8px}
+h1{margin:0 0 8px;font-size:1.3rem;display:flex;justify-content:space-between;align-items:baseline}
+#count{font-size:.85rem;color:var(--mut);font-weight:400}
+input,textarea,button{font:inherit;color:inherit}
+#q,.f input,.f textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+#chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}
+.chip{flex:none;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:.9rem}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{padding:4px 14px 110px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.ref{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:1.1rem;word-break:break-all}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.badge{flex:none;background:color-mix(in srgb,var(--ac) 15%,transparent);color:var(--ac);padding:3px 10px;border-radius:999px;font-size:.85rem;font-weight:600}
+.mut{color:var(--mut);font-size:.9rem;margin-top:4px}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts button,.btn{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:transparent}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.bad{color:var(--bad)}
+#add{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border:0;border-radius:50%;background:var(--ac);color:#fff;font-size:2rem;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#sheet,#tsheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:flex;align-items:flex-end}
+#sheet>div,#tsheet>div{background:var(--bg);width:100%;max-height:92%;overflow-y:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+.f{display:block;margin:10px 0 0;font-size:.9rem;color:var(--mut)}
+.f input,.f textarea{margin-top:4px;color:var(--fg)}
+[hidden]{display:none!important}
+details{margin-top:24px}
+#bk{width:100%;box-sizing:border-box;min-height:110px;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.8rem}
+.empty{text-align:center;color:var(--mut);padding:40px 16px;line-height:1.5}
+.chiprow{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px}
+.vp{margin-top:6px;margin-bottom:6px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.vp summary{font-weight:600}
+.card{padding:14px;border-radius:14px}
+.row{align-items:center}
+.ref{font-size:1.15rem}
+.cat{margin-top:8px;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ac)}
+.veh{margin-top:2px;font-size:1.02rem;line-height:1.35}
+.acts button,.btn{min-height:44px}
+.chip{padding:9px 14px}
+.chip.on,.btn.p,#add{color:var(--onac,#fff)}
+.cat{display:flex;align-items:center;gap:8px}
+.chip svg{vertical-align:-3px;margin-right:4px}
+svg .ic{fill:currentColor;fill-opacity:.14}
+.cat svg{background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:14px;padding:6px;flex:none}
+.cat{gap:10px}
+.acts{flex-wrap:wrap}
+.flag{margin-top:8px;display:inline-block;padding:3px 10px;border-radius:999px;font-size:.85rem;font-weight:600;color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.ro #add,.ro .acts,.ro main>details:not(.vp){display:none!important}
+#cloudnow,#cloudrest,#cloudtest,#testout,#cloudauth,#permmanage,#diag,#syncmsg,#cloudst{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mes pièces <span><span id="cloudst" style="font-size:.8rem;color:var(--mut)"></span> <span id="count"></span> <button id="themebtn" aria-label="Thèmes" style="border:0;background:transparent;font-size:1.3rem;padding:0 6px">🎨</button></span></h1>
+  <input id="q" type="search" placeholder="Référence, pièce ou marque…" autocomplete="off">
+  <div id="chips"></div>
+</header>
+<main>
+  <p class="mut" id="rotag" hidden>Mode consultation : tu vois le catalogue sans pouvoir le modifier.</p>
+  <details id="vehpanel" class="vp" open>
+    <summary>Chercher par véhicule</summary>
+    <div class="chiprow" id="makes"></div>
+    <div class="chiprow" id="models"></div>
+    <div class="chiprow" id="cats"></div>
+    <button class="btn" id="vclear" hidden>Effacer la sélection</button>
+  </details>
+  <div id="list"></div>
+  <button class="btn" id="more" hidden style="width:100%;margin-top:8px">Afficher plus</button>
+  <details>
+    <summary>Sauvegarde (téléchargement / import)</summary>
+    <p class="mut">Tes données sont enregistrées dans cette application, sur ce téléphone seulement. Génère une sauvegarde et garde-la dans tes notes ou envoie-la-toi par message.</p>
+    <textarea id="bk" placeholder="La sauvegarde apparaît ici. Pour importer, colle ton texte ici."></textarea>
+    <button class="btn" id="exp">Générer la sauvegarde</button>
+    <button class="btn" id="imp">Importer le texte collé</button>
+    <button class="btn p" id="dl">Télécharger la sauvegarde (fichier)</button>
+    <button class="btn" id="partsbtn">Sauvegarde en plusieurs parties</button>
+    <div id="partsbox"></div>
+    <button class="btn" id="cloudnow" hidden>Sauvegarder en ligne maintenant</button>
+    <button class="btn" id="cloudrest" hidden>Restaurer depuis mon compte</button>
+    <p class="mut" id="syncmsg"></p>
+    <p class="mut" id="diag"></p>
+    <button class="btn" id="cloudtest">Tester la connexion en ligne</button>
+    <p class="mut" id="testout" style="white-space:pre-line"></p>
+    <button class="btn" id="cloudauth">Autoriser la sauvegarde en ligne</button>
+    <button class="btn" id="permmanage">Gérer les autorisations</button>
+    <label class="mut" style="display:block;margin-top:10px">Ou choisir un fichier à restaurer : <input type="file" id="fileimp" accept=".json,.txt"></label>
+    <p class="mut" id="bkmsg"></p>
+  </details>
+</main>
+<button id="add" aria-label="Ajouter une pièce">+</button>
+
+<div id="sheet" hidden>
+  <div>
+    <h2 id="stitle" style="margin:0 0 4px">Nouvelle pièce</h2>
+    <label class="f">Référence (celle de l’emballage)<input id="fr" autocapitalize="characters" autocomplete="off"></label>
+    <label class="f">Nom de la pièce<input id="fn" placeholder="Ex. : filtre à huile"></label>
+    <label class="f">Marque<input id="fb" list="brands" autocomplete="off"></label>
+    <datalist id="brands"></datalist>
+    <label class="f">Autres références équivalentes (séparées par des virgules)<input id="fe"></label>
+    
+    <label class="f">Note<textarea id="fo" rows="2"></textarea></label>
+    <label class="f" style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="fc" style="width:auto;margin:0"> À vérifier sur la voiture</label>
+    <p class="bad" id="ferr"></p>
+    <div class="acts">
+      <button class="btn p" id="ok">Enregistrer</button>
+      <button class="btn" id="cancel">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div id="tsheet" hidden>
+  <div>
+    <h2 style="margin:0 0 8px">Thèmes</h2>
+    <div class="mut">Affichage</div>
+    <div class="chiprow" id="modes"></div>
+    <div class="mut" style="margin-top:10px">Couleur principale</div>
+    <div class="chiprow" id="accents"></div>
+    <div class="acts"><button class="btn p" id="tclose">Fermer</button></div>
+  </div>
+</div>
+
+<script>
+// Hors de Claude : seul le téléchargement de fichier est fourni, par le navigateur
+window.claude = { use: async function (name) {
+  if (name === 'downloads') {
+    return { save: async function (o) {
+      const blob = new Blob([o.data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = o.filename || 'sauvegarde.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+    } };
+  }
+  return null;
+} };
+// Demande au téléphone de ne pas effacer les données de l'application
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+// Fonctionnement sans connexion
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
+</script>
+<script>
+// 1. Les données : une liste de pièces, enregistrée dans le navigateur
+let parts = [], brand = '', editId = null, delId = null, limit = 50, timer = null, veh = null, make = '', cat = '', onlyCheck = false;
+try { parts = JSON.parse(localStorage.getItem('parts') || '[]'); } catch (e) { parts = []; }
+if (!Array.isArray(parts)) parts = [];
+function save() {
+  if (readOnly) return;
+  try { localStorage.setItem('parts', JSON.stringify(parts)); localStorage.setItem('dirty', '1'); } catch (e) {}
+  schedulePush();
+}
+
+// 2. Normaliser : « 04152-YZZA1 » et « 04152 yzza1 » deviennent identiques
+function norm(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+}
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+}
+const $ = function (id) { return document.getElementById(id); };
+
+// 3. La recherche : chaque mot tapé doit se retrouver quelque part dans la fiche
+function matches(p, tokens) {
+  const hay = norm([p.ref, p.name, p.brand, p.equiv, p.note].join(' '));
+  return tokens.every(function (t) { return hay.indexOf(t) !== -1; });
+}
+
+// 4. L’affichage
+function render() {
+  const tokens = $('q').value.split(/\s+/).map(norm).filter(Boolean);
+  const list = parts.filter(function (p) {
+    return (!brand || p.brand === brand) && (!onlyCheck || p.check) && matches(p, tokens) && (!veh || vehMatch(p, veh.keys)) && (!cat || catOf(p) === cat);
+  }).sort(function (a, b) { return a.ref.localeCompare(b.ref); });
+
+  $('count').textContent = list.length === parts.length ? parts.length + ' pièces' : list.length + ' sur ' + parts.length;
+  buildVeh();
+  $('more').hidden = list.length <= limit;
+  $('more').textContent = 'Afficher plus (' + (list.length - limit) + ' restantes)';
+
+  const brands = Array.from(new Set(parts.map(function (p) { return p.brand; }).filter(Boolean))).sort();
+  const chips = $('chips'); chips.textContent = '';
+  [''].concat(brands).forEach(function (b) {
+    const c = el('button', 'chip' + (b === brand ? ' on' : ''), b || 'Toutes');
+    c.onclick = function () { brand = b; limit = 50; render(); };
+    chips.appendChild(c);
+  });
+  const nCheck = parts.filter(function (p) { return p.check; }).length;
+  if (nCheck || onlyCheck) {
+    const cc = el('button', 'chip' + (onlyCheck ? ' on' : ''), '⚠ À vérifier (' + nCheck + ')');
+    cc.onclick = function () { onlyCheck = !onlyCheck; limit = 50; render(); };
+    chips.insertBefore(cc, chips.firstChild);
+  }
+  $('brands').textContent = '';
+  brands.forEach(function (b) { const o = el('option'); o.value = b; $('brands').appendChild(o); });
+
+  const box = $('list'); box.textContent = '';
+  if (!list.length) {
+    box.appendChild(el('div', 'empty', parts.length
+      ? 'Aucune pièce ne correspond à cette recherche.'
+      : 'Ton catalogue est vide. Appuie sur + pour ajouter ta première pièce : référence, nom et marque.'));
+    return;
+  }
+  list.slice(0, limit).forEach(function (p) {
+    const c = el('div', 'card');
+    const r = el('div', 'row');
+    r.appendChild(el('div', 'ref', p.ref));
+    r.appendChild(el('div', 'badge', p.brand || 'Sans marque'));
+    c.appendChild(r);
+    const ci = (p.name || '').indexOf(' – ');
+    if (ci > 0) {
+      const cc = el('div', 'cat');
+      cc.innerHTML = svg(iconFor(p.name.slice(0, ci)), 40) + '<span></span>';
+      cc.lastChild.textContent = p.name.slice(0, ci);
+      c.appendChild(cc);
+      c.appendChild(el('div', 'veh', p.name.slice(ci + 3)));
+    } else c.appendChild(el('div', 'veh', p.name || '(sans nom)'));
+    if (p.equiv) c.appendChild(el('div', 'mut', 'Équivalences : ' + p.equiv));
+    
+    if (p.check) c.appendChild(el('div', 'flag', '⚠ À vérifier sur la voiture'));
+    if (p.note) c.appendChild(el('div', 'mut', p.note));
+    const a = el('div', 'acts');
+    const e = el('button', '', 'Modifier'); e.onclick = function () { openSheet(p); };
+    const tg = el('button', '', p.check ? 'Vérifié ✓' : 'À vérifier');
+    tg.onclick = function () { p.check = p.check ? '' : '1'; save(); render(); };
+    const d = el('button', delId === p.id ? 'bad' : '', delId === p.id ? 'Confirmer ?' : 'Supprimer');
+    d.onclick = function () {
+      if (delId === p.id) { parts = parts.filter(function (x) { return x.id !== p.id; }); delId = null; save(); }
+      else delId = p.id;
+      render();
+    };
+    a.appendChild(e); a.appendChild(tg); a.appendChild(d); c.appendChild(a);
+    box.appendChild(c);
+  });
+}
+
+// 5. Le formulaire d’ajout et de modification
+function openSheet(p) {
+  editId = p ? p.id : null;
+  $('stitle').textContent = p ? 'Modifier la pièce' : 'Nouvelle pièce';
+  $('fr').value = p ? p.ref : ''; $('fn').value = p ? p.name : '';
+  $('fb').value = p ? p.brand : brand; $('fe').value = p ? p.equiv : '';
+  $('fo').value = p ? p.note : '';
+  $('fc').checked = !!(p && p.check);
+  $('ferr').textContent = '';
+  $('sheet').hidden = false; $('fr').focus();
+}
+$('add').onclick = function () { openSheet(null); };
+$('cancel').onclick = function () { $('sheet').hidden = true; };
+
+$('ok').onclick = function () {
+  const item = {
+    ref: $('fr').value.trim(), name: $('fn').value.trim(), brand: $('fb').value.trim(),
+    equiv: $('fe').value.trim(), note: $('fo').value.trim(), check: $('fc').checked ? '1' : ''
+  };
+  if (!item.ref) { $('ferr').textContent = 'La référence est obligatoire.'; return; }
+  // Une même référence peut exister chez deux marques, mais pas deux fois chez la même marque
+  const dup = parts.find(function (x) {
+    return x.id !== editId && norm(x.ref) === norm(item.ref) && norm(x.brand) === norm(item.brand);
+  });
+  if (dup) { $('ferr').textContent = 'Cette référence existe déjà pour cette marque.'; return; }
+  if (editId) {
+    const p = parts.find(function (x) { return x.id === editId; });
+    Object.assign(p, item);
+  } else {
+    item.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    parts.push(item);
+  }
+  save(); $('sheet').hidden = true; render();
+};
+
+// 6. La sauvegarde : on copie le texte dans le presse-papiers à la main
+$('exp').onclick = function () {
+  $('bk').value = JSON.stringify(parts);
+  $('bk').select();
+  $('bkmsg').textContent = parts.length + ' pièces. Copie ce texte (appui long, puis Copier) et garde-le.';
+};
+// Extrait tous les tableaux JSON d’un texte collé (on peut coller plusieurs blocs à la suite)
+function extractArrays(text) {
+  const out = [];
+  let i = 0;
+  while (i < text.length) {
+    const s = text.indexOf('[', i);
+    if (s === -1) break;
+    let depth = 0, inStr = false, esc = false, end = -1;
+    for (let j = s; j < text.length; j++) {
+      const ch = text[j];
+      if (inStr) {
+        if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === '"') inStr = false;
+        continue;
+      }
+      if (ch === '"') inStr = true;
+      else if (ch === '[') depth++;
+      else if (ch === ']') { depth--; if (depth === 0) { end = j; break; } }
+    }
+    if (end === -1) break;
+    try {
+      const arr = JSON.parse(text.slice(s, end + 1));
+      if (Array.isArray(arr) && arr.length && arr[0] && typeof arr[0] === 'object') {
+        Array.prototype.push.apply(out, arr);
+        i = end + 1;
+        continue;
+      }
+    } catch (e) {}
+    i = s + 1;
+  }
+  if (!out.length) throw new Error('format');
+  return out;
+}
+$('imp').onclick = function () {
+  try {
+    const data = extractArrays($('bk').value);
+    if (!Array.isArray(data)) throw new Error('format');
+    let added = 0, updated = 0;
+    data.forEach(function (x) {
+      if (!x || !x.ref) return;
+      const exists = parts.find(function (p) { return norm(p.ref) === norm(x.ref) && norm(p.brand) === norm(x.brand); });
+      if (exists) { exists.name = String(x.name || exists.name); exists.equiv = String(x.equiv || exists.equiv); updated++; return; }
+      if (!exists) {
+        parts.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ref: String(x.ref), name: String(x.name || ''), brand: String(x.brand || ''), equiv: String(x.equiv || ''), note: String(x.note || ''), check: x.check ? '1' : '' });
+        added++;
+      }
+    });
+    save(); render();
+    $('bk').value = '';
+    $('bkmsg').textContent = added + ' pièce(s) ajoutée(s), ' + updated + ' mise(s) à jour.';
+  } catch (e) { $('bkmsg').textContent = 'Texte invalide : colle une sauvegarde complète.'; }
+};
+
+// Sauvegarde en plusieurs parties : chaque partie tient dans un message ou une note
+$('partsbtn').onclick = function () {
+  const size = 200, box = $('partsbox');
+  box.textContent = '';
+  const n = Math.ceil(parts.length / size);
+  if (!n) { $('bkmsg').textContent = 'Le catalogue est vide.'; return; }
+  for (let i = 0; i < n; i++) {
+    const b = el('button', 'btn', 'Partie ' + (i + 1) + ' / ' + n);
+    b.style.margin = '6px 6px 0 0';
+    b.onclick = function () {
+      const slice = parts.slice(i * size, (i + 1) * size).map(function (p) {
+        return { ref: p.ref, name: p.name, brand: p.brand, equiv: p.equiv, note: p.note, check: p.check || '' };
+      });
+      $('bk').value = JSON.stringify(slice);
+      $('bk').focus(); $('bk').select();
+      $('bkmsg').textContent = 'Partie ' + (i + 1) + ' / ' + n + ' prête (' + slice.length + ' pièces). Copie le texte (appui long, puis Copier) et colle-le dans un message ou une note à toi-même.';
+    };
+    box.appendChild(b);
+  }
+  $('bkmsg').textContent = 'Appuie sur chaque partie, une par une, et copie son texte.';
+};
+
+// Images : un pictogramme par type de pièce (dessinés dans le code, sans fichier à charger)
+const ICONS = {
+ pad: '<path d="M6 32c0-12 8-18 18-18s18 6 18 18z"/><path d="M6 32h36v5H6z"/>',
+ shoe: '<path d="M8 38A18 18 0 0 1 40 38"/><path d="M13 38A13 13 0 0 1 35 38"/><path d="M8 38h5M35 38h5"/>',
+ disc: '<circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="6"/><circle cx="24" cy="11" r="1.6"/><circle cx="24" cy="37" r="1.6"/><circle cx="11" cy="24" r="1.6"/><circle cx="37" cy="24" r="1.6"/>',
+ caliper: '<path d="M8 12h32v10h-9v14H17V22H8z"/>',
+ shock: '<path d="M24 4v14"/><rect x="17" y="18" width="14" height="22" rx="3"/><path d="M13 8h22M13 44h22"/>',
+ spring: '<path d="M12 8h24l-24 8h24l-24 8h24l-24 8h24"/>',
+ mount: '<rect x="6" y="14" width="36" height="20" rx="8"/><circle cx="24" cy="24" r="5"/>',
+ ball: '<circle cx="24" cy="14" r="8"/><path d="M24 22v20M18 42h12"/>',
+ cv: '<circle cx="24" cy="24" r="15"/><path d="M24 9v30M9 24h30"/>',
+ rodend: '<circle cx="9" cy="24" r="5"/><circle cx="39" cy="24" r="5"/><path d="M14 24h20"/>',
+ arm: '<path d="M24 8L8 38h32z"/><circle cx="24" cy="12" r="3"/>',
+ bar: '<path d="M8 10v22q0 6 6 6h20q6 0 6-6V10"/>',
+ engine: '<rect x="8" y="26" width="32" height="12" rx="3"/><path d="M15 26v-9h18v9"/>',
+ bearing: '<circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="9"/><circle cx="24" cy="10" r="1.8"/><circle cx="36" cy="17" r="1.8"/><circle cx="36" cy="31" r="1.8"/><circle cx="24" cy="38" r="1.8"/><circle cx="12" cy="31" r="1.8"/><circle cx="12" cy="17" r="1.8"/>',
+ hub: '<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="5"/><circle cx="24" cy="12" r="1.8"/><circle cx="36" cy="21" r="1.8"/><circle cx="31" cy="35" r="1.8"/><circle cx="17" cy="35" r="1.8"/><circle cx="12" cy="21" r="1.8"/>',
+ clutch: '<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="6"/><path d="M24 7v11M24 30v11M7 24h11M30 24h11"/>',
+ pulley: '<circle cx="17" cy="28" r="11"/><circle cx="17" cy="28" r="3"/><path d="M26 20l14-12"/>',
+ cable: '<path d="M5 36c8-26 12 26 20 0s12-24 18-4"/><circle cx="5" cy="36" r="2"/><circle cx="43" cy="32" r="2"/>',
+ filter: '<rect x="14" y="8" width="20" height="30" rx="3"/><path d="M14 16h20M14 30h20M18 38v5h12v-5"/>',
+ pump: '<circle cx="24" cy="27" r="12"/><path d="M24 15V6h9M36 27h9"/>',
+ bolt: '<path d="M27 4L12 26h11l-4 18 17-24H25z"/>',
+ injector: '<path d="M19 5h10v14l5 7v14H14V26l5-7z"/>',
+ gasket: '<rect x="5" y="14" width="38" height="20" rx="4"/><circle cx="14" cy="24" r="3.5"/><circle cx="24" cy="24" r="3.5"/><circle cx="34" cy="24" r="3.5"/>',
+ radiator: '<rect x="7" y="11" width="34" height="26" rx="2"/><path d="M7 19h34M7 28h34M16 11v26M24 11v26M32 11v26"/>',
+ snow: '<path d="M24 5v38M8 14l32 20M8 34l32-20"/>',
+ wiper: '<path d="M6 38L42 12"/><circle cx="6" cy="38" r="3"/><path d="M12 33l6 6"/>',
+ lamp: '<path d="M8 24q0-12 12-12h14v24H20Q8 36 8 24z"/><path d="M39 16l6-3M39 24h6M39 32l6 3"/>',
+ bulb: '<circle cx="24" cy="19" r="11"/><path d="M19 31h10M20 36h8M22 41h4"/>',
+ tie: '<path d="M10 30a14 14 0 1 1 28 0"/><rect x="19" y="28" width="10" height="12" rx="2"/>',
+ nut: '<path d="M24 5l15 9v20l-15 9-15-9V14z"/><circle cx="24" cy="24" r="6"/>',
+ terminal: '<rect x="7" y="22" width="34" height="18" rx="2"/><path d="M14 22v-8h6v8M28 22v-8h6v8"/>',
+ master: '<rect x="5" y="26" width="38" height="12" rx="3"/><rect x="13" y="12" width="12" height="14" rx="2"/><path d="M43 32h3"/>',
+ booster: '<circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="9"/><path d="M24 6v36"/>',
+ rack: '<rect x="4" y="20" width="40" height="9" rx="3"/><circle cx="9" cy="24.5" r="3"/><circle cx="39" cy="24.5" r="3"/><path d="M24 20v-8"/>',
+ hood: '<rect x="19" y="5" width="10" height="24" rx="2"/><path d="M24 29v14M19 43h10"/>',
+ boot: '<path d="M16 6h16l5 6-5 6 5 6-5 6 5 6H11l5-6-5-6 5-6-5-6z"/>',
+ ujoint: '<path d="M24 5v38M5 24h38"/><circle cx="24" cy="24" r="6"/>',
+ gear: '<circle cx="24" cy="24" r="9"/><path d="M24 4v7M24 37v7M4 24h7M37 24h7M10 10l5 5M33 33l5 5M38 10l-5 5M15 33l-5 5"/>'
+};
+// Mots-clés du nom de catégorie (sans accents) → pictogramme ; le premier qui correspond gagne
+const RULES = [['plaquette','pad'],['machoire','shoe'],['ferrodo','shoe'],['disquesdefrein','disc'],['etrier','caliper'],['maitrecylindre','master'],['cylindrerecepteur','master'],['kitdereparation','master'],['cylindresderoue','master'],['caoutchoucdecylindre','master'],['servofrein','booster'],['cachepoussiere','boot'],['soufflet','boot'],['ressort','spring'],['tampon','mount'],['roulementdesupport','mount'],['bague','mount'],['verin','hood'],['amortisseur','shock'],['jointhomocinetique','cv'],['jointtripode','cv'],['rotule','ball'],['embout','rodend'],['barrelaterale','rodend'],['biellette','rodend'],['barrede','bar'],['barrestabilisatrice','bar'],['brasde','arm'],['triangle','arm'],['croisillon','ujoint'],['cremaillere','rack'],['supportmoteur','engine'],['supportdeboite','engine'],['buteecaoutchouc','engine'],['roulementdemoyeu','hub'],['moyeu','hub'],['roulement','bearing'],['palier','bearing'],['tendeur','pulley'],['poulie','pulley'],['embrayage','clutch'],['collier','tie'],['cable','cable'],['filtre','filter'],['pompe','pump'],['faisceau','bolt'],['bobine','bolt'],['injecteur','injector'],['jointdeculasse','gasket'],['jointdecache','gasket'],['radiateur','radiator'],['condenseur','snow'],['compresseur','snow'],['balai','wiper'],['phare','lamp'],['feu','lamp'],['antibrouillard','lamp'],['ampoule','bulb'],['ecrou','nut'],['cosse','terminal']];
+function iconFor(cat) {
+  const k = norm(cat);
+  for (let i = 0; i < RULES.length; i++) { if (k.indexOf(RULES[i][0]) !== -1) return RULES[i][1]; }
+  return 'gear';
+}
+// Remplit en transparence les formes fermées pour donner du relief aux dessins
+function deco(s) {
+  return s.replace(/<circle /g, '<circle class="ic" ').replace(/<rect /g, '<rect class="ic" ').replace(/<path d="([^"]*[zZ])"/g, '<path class="ic" d="$1"');
+}
+function svg(name, size) {
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true">' + deco(ICONS[name] || ICONS.gear) + '</svg>';
+}
+
+// Recherche par véhicule : marque, modèle, puis catégorie de pièce
+const VEH = {
+  Toyota: [['Alphard','alphard aplhard'],['Harrier','harrier hararier hiarrier'],['Kluger','kluger klugrr kulger'],['Hiace','hiace haice'],['Hilux','hilux hliux hiux'],['Land Cruiser','landcruiser landcruser landcu'],['Prado','prado prodo pardo'],['RAV4','rav4'],['Corolla','corolla coroll cololla corlla'],['Vitz','vitz'],['Noah / Voxy','noah noan voxy'],['Mark II','markii'],['Mark X','markx'],['Crown','crown'],['Carina','carina'],['Premio / Allion','premio allion'],['Wish','wish'],['IST','ist'],['Passo','passo'],['Rush / Terios / Cami','rush terios cami'],['Probox','probox succeed'],['Ractis','ractis'],['Camry','camry carmy'],['Coaster','coaster coster cosater'],['Dyna','dyna dnay'],['Ipsum / Nadia','ipsum nadia'],['Avensis','avensis'],['Altezza','altezza alteza'],['Starlet','starlet stralet'],['Raum','raum ruam']],
+  Nissan: [['X-Trail','xtrail xtrial xtail'],['Dualis / Qashqai','dualis dulis qashqai qashai qashkai'],['Juke','juke'],['Tiida / Note','tiida note'],['March / Micra','march micra'],['Sunny','sunny'],['Caravan / Urvan','caravan caravana carvan urvan calavan'],['Navara / Hardbody','navara navana hardbody harobody'],['Patrol / Safari','patrol patorl partol safari'],['Pathfinder','pathfinder'],['Murano','murano'],['Serena','serena'],['Civilian','civilian cilvlian cilivilian civillian cilivian'],['Vanette','vanette vanatte vanete']],
+  Suzuki: [['Carry / Every','carry every'],['Swift','swift'],['Vitara / Escudo','vitara vatara escudo escudu'],['Jimny','jimny jimmy'],['Alto','alto']],
+  Mitsubishi: [['Canter','canter'],['Fuso','fuso'],['Pajero','pajero'],['L200','l200'],['Outlander','outlander'],['Lancer / RVR','lancer rvr'],['Colt','colt']],
+  Honda: [['CR-V','crv'],['Fit','fit'],['Civic','civic'],['Odyssey','odyssey']],
+  Subaru: [['Forester','forester foreater'],['Impreza','impreza'],['Legacy','legacy']],
+  Mazda: [['CX-5','cx5'],['Demio','demio'],['Bongo','bongo bango'],['Atenza / Mazda 6','atenza'],['Familia','familia'],['Tribute / Escape','tribute escape']],
+  Daihatsu: [['Hijet','hijet'],['Mira','mira'],['Duet','duet']]
+};
+const IDX = {};
+function nameTokens(s) { return s.toLowerCase().replace(/cr-v/g, 'crv').split(/[^a-z0-9]+/).filter(Boolean); }
+function ix(p) {
+  let x = IDX[p.id];
+  if (!x || x.key !== p.name) x = IDX[p.id] = { key: p.name, nn: norm(p.name), tk: nameTokens(p.name) };
+  return x;
+}
+// Mots longs : on cherche dans le nom entier ; mots courts : on cherche le mot exact
+function vehMatch(p, keys) {
+  const x = ix(p);
+  return keys.some(function (k) {
+    if (k.length >= 5) return x.nn.indexOf(k) !== -1;
+    return x.tk.some(function (t) { return t === k || (k.length === 4 && t.indexOf(k) === 0); });
+  });
+}
+function catOf(p) { const i = p.name.indexOf(' – '); return i > 0 ? p.name.slice(0, i) : 'Autres'; }
+function buildVeh() {
+  if (!$('vehpanel').open) return;
+  const mk = $('makes'), md = $('models'), ct = $('cats');
+  mk.textContent = ''; md.textContent = ''; ct.textContent = '';
+  Object.keys(VEH).forEach(function (m) {
+    const c = el('button', 'chip' + (m === make ? ' on' : ''), m);
+    c.onclick = function () { make = (make === m ? '' : m); veh = null; cat = ''; limit = 50; render(); };
+    mk.appendChild(c);
+  });
+  if (make) {
+    VEH[make].forEach(function (v) {
+      const keys = v[1].split(' ');
+      const n = parts.filter(function (p) { return vehMatch(p, keys); }).length;
+      if (!n) return;
+      const sel = veh && veh.label === v[0];
+      const c = el('button', 'chip' + (sel ? ' on' : ''), v[0] + ' (' + n + ')');
+      c.onclick = function () { veh = sel ? null : { label: v[0], keys: keys }; cat = ''; limit = 50; render(); };
+      md.appendChild(c);
+    });
+  }
+  const counts = {};
+  parts.forEach(function (p) {
+    if (veh && !vehMatch(p, veh.keys)) return;
+    const k = catOf(p);
+    counts[k] = (counts[k] || 0) + 1;
+  });
+  Object.keys(counts).sort().forEach(function (k) {
+    const c = el('button', 'chip' + (k === cat ? ' on' : ''), k + ' (' + counts[k] + ')');
+    c.insertAdjacentHTML('afterbegin', svg(iconFor(k), 16) + ' ');
+    c.onclick = function () { cat = (cat === k ? '' : k); limit = 50; render(); };
+    ct.appendChild(c);
+  });
+  $('vclear').hidden = !(veh || cat || make);
+  $('vehpanel').querySelector('summary').textContent = 'Chercher par véhicule' + (veh ? ' : ' + make + ' ' + veh.label : (make ? ' : ' + make : '')) + (cat ? ' · ' + cat : '');
+}
+// Thèmes : affichage (auto, clair, sombre) et couleur principale
+const MODES = [['auto', 'Automatique'], ['light', 'Clair'], ['dark', 'Sombre']];
+const ACCENTS = [['blue', 'Bleu', null], ['green', 'Vert', ['#1a8f4d', '#4cc784']], ['orange', 'Orange', ['#d9650b', '#ff9b4a']], ['red', 'Rouge', ['#c0392b', '#ff7b6b']], ['purple', 'Violet', ['#7b3fe4', '#b58cff']]];
+let tmode = 'auto', taccent = 'blue';
+try { tmode = localStorage.getItem('tmode') || 'auto'; taccent = localStorage.getItem('taccent') || 'blue'; } catch (e) {}
+function isDark() {
+  return tmode === 'dark' || (tmode === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+}
+function applyTheme() {
+  const root = document.documentElement;
+  if (tmode === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', tmode);
+  const a = ACCENTS.filter(function (x) { return x[0] === taccent; })[0];
+  if (a && a[2]) root.style.setProperty('--ac', a[2][isDark() ? 1 : 0]); else root.style.removeProperty('--ac');
+  root.style.setProperty('--onac', isDark() ? '#101114' : '#ffffff');
+  try { localStorage.setItem('tmode', tmode); localStorage.setItem('taccent', taccent); } catch (e) {}
+  buildThemes();
+}
+function buildThemes() {
+  const mb = $('modes'), ab = $('accents');
+  mb.textContent = ''; ab.textContent = '';
+  MODES.forEach(function (m) {
+    const c = el('button', 'chip' + (m[0] === tmode ? ' on' : ''), m[1]);
+    c.onclick = function () { tmode = m[0]; applyTheme(); };
+    mb.appendChild(c);
+  });
+  ACCENTS.forEach(function (a) {
+    const c = el('button', 'chip' + (a[0] === taccent ? ' on' : ''), a[1]);
+    const col = a[2] ? a[2][isDark() ? 1 : 0] : (isDark() ? '#5b9bff' : '#1f6feb');
+    c.style.borderLeft = '10px solid ' + col;
+    c.onclick = function () { taccent = a[0]; applyTheme(); };
+    ab.appendChild(c);
+  });
+}
+$('themebtn').onclick = function () { buildThemes(); $('tsheet').hidden = false; };
+$('tclose').onclick = function () { $('tsheet').hidden = true; };
+if (window.matchMedia) { try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {} }
+applyTheme();
+
+// Sauvegarde en ligne dans ton compte (privée) : copie automatique du catalogue
+const CHUNK = 100;
+let readOnly = false, cloudCol = null, syncBusy = false, syncAgain = false, pushT = null, lastSnap = {}, restoreArmed = false;
+function setCloud(short, long) {
+  $('cloudst').textContent = short;
+  if (long) $('syncmsg').textContent = long;
+}
+function schedulePush() {
+  if (!cloudCol) return;
+  clearTimeout(pushT);
+  pushT = setTimeout(cloudPush, 1500);
+}
+function chunkId(i) { return 'p' + String(i).padStart(3, '0'); }
+function withTimeout(pr, ms) {
+  return Promise.race([pr, new Promise(function (_, rej) { setTimeout(function () { rej({ code: 'timeout' }); }, ms); })]);
+}
+async function cloudRead(col) {
+  const snap = await withTimeout((col || cloudCol).get(), 15000);
+  const byId = {};
+  snap.docs.forEach(function (d) { byId[d.id] = d; });
+  return byId;
+}
+// Reconstruit la liste à partir des morceaux enregistrés en ligne (null = rien, error = incomplet)
+function cloudItems(byId) {
+  const meta = byId.meta && byId.meta.exists ? byId.meta.data() : null;
+  if (!meta) return null;
+  const out = [];
+  for (let i = 0; i < meta.chunks; i++) {
+    const d = byId[chunkId(i)];
+    if (!d || !d.exists) return { error: true };
+    Array.prototype.push.apply(out, JSON.parse(JSON.stringify(d.data().items)));
+  }
+  if (out.length !== meta.count) return { error: true };
+  return { items: out };
+}
+async function cloudPush() {
+  if (!cloudCol) return;
+  if (readOnly) return;
+  if (syncBusy) { syncAgain = true; return; }
+  syncBusy = true;
+  try {
+    const n = Math.ceil(parts.length / CHUNK);
+    for (let i = 0; i < n; i++) {
+      const items = parts.slice(i * CHUNK, (i + 1) * CHUNK);
+      const js = JSON.stringify(items);
+      const id = chunkId(i);
+      if (lastSnap[id] !== js) {
+        setCloud('☁ envoi ' + (i + 1) + '/' + n, 'Envoi vers ton compte…');
+        await cloudCol.doc(id).set({ items: items });
+        lastSnap[id] = js;
+      }
+    }
+    const old = Object.keys(lastSnap);
+    for (let k = 0; k < old.length; k++) {
+      if (parseInt(old[k].slice(1), 10) >= n) { await cloudCol.doc(old[k]).delete(); delete lastSnap[old[k]]; }
+    }
+    await cloudCol.doc('meta').set({ count: parts.length, chunks: n, updatedAt: new Date().toISOString() });
+    try { localStorage.setItem('dirty', '0'); } catch (e) {}
+    setCloud('☁ ok', 'Catalogue sauvegardé dans ton compte (' + parts.length + ' pièces).');
+  } catch (e) {
+    setCloud('☁ erreur', 'Envoi impossible pour le moment (' + ((e && e.code) || 'erreur') + '). Tes données restent sur ce téléphone.');
+  } finally {
+    syncBusy = false;
+    if (syncAgain) { syncAgain = false; schedulePush(); }
+  }
+}
+async function cloudInit() {
+  try {
+    const user = await claude.use('user'), db = await claude.use('db');
+    if (!user || !db) { setCloud('', 'Sauvegarde en ligne indisponible sur cet appareil.'); return; }
+    const uid = await user.id();
+    if (!uid) { setCloud('', 'Sauvegarde en ligne indisponible : compte non reconnu.'); return; }
+    cloudCol = db.collection('catalogue');
+    const owner = await user.isOwner(), editor = await user.canEdit();
+    readOnly = (owner === false && editor === false);
+    if (readOnly) { document.body.classList.add('ro'); $('rotag').hidden = false; }
+    if (!readOnly) { $('cloudnow').hidden = false; $('cloudrest').hidden = false; }
+    setCloud('☁ …', 'Connexion à ton compte…');
+    const byId = await cloudRead();
+    let dirty = '0';
+    try { dirty = localStorage.getItem('dirty') || '0'; } catch (e) {}
+    const remote = cloudItems(byId);
+    // Reprise de l’ancienne copie privée si le catalogue partagé est encore vide et ce téléphone aussi
+    if (!remote && !parts.length && !readOnly) {
+      try {
+        const old = cloudItems(await cloudRead(db.collection('data/users/' + uid)));
+        if (old && old.items) { parts = old.items; try { localStorage.setItem('parts', JSON.stringify(parts)); } catch (e) {} render(); }
+      } catch (e) {}
+    }
+    Object.keys(byId).forEach(function (id) {
+      if (id !== 'meta' && byId[id].exists) lastSnap[id] = JSON.stringify(byId[id].data().items);
+    });
+    if (remote && remote.items && (dirty !== '1' || readOnly)) {
+      if (JSON.stringify(remote.items) !== JSON.stringify(parts)) {
+        parts = remote.items;
+        try { localStorage.setItem('parts', JSON.stringify(parts)); } catch (e) {}
+        render();
+      }
+      setCloud('☁ ok', 'Catalogue synchronisé avec ton compte (' + parts.length + ' pièces).');
+    } else if (parts.length && !readOnly) {
+      await cloudPush();
+    } else {
+      setCloud(readOnly ? '' : '☁ ok', readOnly ? 'Le catalogue n’est pas encore publié.' : 'Aucune sauvegarde en ligne pour l’instant.');
+    }
+  } catch (e) {
+    setCloud('☁ hors ligne', 'Sauvegarde en ligne non joignable pour le moment (' + ((e && e.code) || 'erreur') + '). Tes données restent sur ce téléphone.');
+  }
+}
+async function showPerm() {
+  try {
+    const perm = await claude.use('permissions');
+    if (!perm) { $('diag').textContent = 'Autorisations : non disponibles sur cet appareil.'; return null; }
+    const st = await perm.state();
+    $('diag').textContent = 'Autorisations : ' + Object.keys(st).map(function (k) { return k + ' = ' + st[k]; }).join(', ');
+    return perm;
+  } catch (e) {
+    $('diag').textContent = 'Autorisations : lecture impossible (' + ((e && e.code) || 'erreur') + ').';
+    return null;
+  }
+}
+$('cloudauth').onclick = async function () {
+  const perm = await showPerm();
+  if (!perm) return;
+  try { await perm.request(['db', 'user']); } catch (e) {}
+  await showPerm();
+  cloudInit();
+};
+$('permmanage').onclick = async function () {
+  try {
+    const perm = await claude.use('permissions');
+    if (perm) await perm.manage();
+  } catch (e) {
+    $('diag').textContent = 'Le panneau des autorisations ne s’est pas ouvert : cherche le menu « Autorisations » de l’application.';
+  }
+  showPerm();
+};
+showPerm();
+$('cloudtest').onclick = async function () {
+  const out = [];
+  const show = function () { $('testout').textContent = out.join('\n'); };
+  out.push('Test en cours…'); show();
+  try {
+    out.push('1. Service Claude : ' + (typeof claude !== 'undefined' ? 'oui' : 'NON')); show();
+    const user = await withTimeout(claude.use('user'), 10000);
+    out.push('2. Compte (user) : ' + (user ? 'oui' : 'NON')); show();
+    const db = await withTimeout(claude.use('db'), 10000);
+    out.push('3. Stockage (db) : ' + (db ? 'oui' : 'NON')); show();
+    const uid = await withTimeout(user.id(), 20000);
+    out.push('4. Identifiant : ' + (uid ? 'ok' : 'vide')); show();
+    const col = db.collection('data/users/' + uid);
+    await withTimeout(col.doc('test').set({ ok: true, t: Date.now() }), 20000);
+    out.push('5. Écriture : ok'); show();
+    const snap = await withTimeout(col.get(), 20000);
+    out.push('6. Lecture : ' + (snap.docs.some(function (d) { return d.id === 'test'; }) ? 'ok' : 'document introuvable')); show();
+    await withTimeout(col.doc('test').delete(), 20000);
+    out.push('7. Nettoyage : ok'); show();
+    out.push('Tout fonctionne. Appuie sur « Sauvegarder en ligne maintenant ».');
+  } catch (e) {
+    out.push('ÉCHEC : ' + ((e && (e.code || e.message)) || 'erreur inconnue'));
+  }
+  show();
+};
+$('cloudnow').onclick = function () { cloudPush(); };
+$('cloudrest').onclick = async function () {
+  if (!restoreArmed) {
+    restoreArmed = true;
+    $('cloudrest').textContent = 'Confirmer ? (remplace le catalogue de ce téléphone)';
+    return;
+  }
+  restoreArmed = false;
+  $('cloudrest').textContent = 'Restaurer depuis mon compte';
+  try {
+    const remote = cloudItems(await cloudRead());
+    if (!remote) { $('syncmsg').textContent = 'Aucune sauvegarde en ligne trouvée.'; return; }
+    if (remote.error) { $('syncmsg').textContent = 'La sauvegarde en ligne est incomplète. Réessaie dans un instant.'; return; }
+    parts = remote.items;
+    save(); render();
+    $('syncmsg').textContent = parts.length + ' pièces restaurées depuis ton compte.';
+  } catch (e) {
+    $('syncmsg').textContent = 'Restauration impossible pour le moment (' + ((e && e.code) || 'erreur') + ').';
+  }
+};
+cloudInit();
+
+$('vclear').onclick = function () { make = ''; veh = null; cat = ''; limit = 50; render(); };
+$('vehpanel').addEventListener('toggle', buildVeh);
+
+$('more').onclick = function () { limit += 50; render(); };
+
+// Téléchargement d’un fichier de sauvegarde (si la plateforme le permet)
+function dlUnavailable() { $('bkmsg').textContent = 'Le téléchargement n’est pas disponible ici (ou pas encore prêt). Utilise « Générer la sauvegarde » ou « Sauvegarde en plusieurs parties ».'; }
+$('dl').onclick = dlUnavailable;
+(async function () {
+  try {
+    const dl = await claude.use('downloads');
+    if (!dl) return;
+    $('dl').onclick = async function () {
+      try {
+        $('bkmsg').textContent = 'Préparation du fichier… Si une fenêtre de confirmation s’ouvre, accepte.';
+        const wait = setTimeout(function () { $('bkmsg').textContent = 'Rien ne s’affiche ? Ton téléphone bloque peut-être le téléchargement. Utilise « Sauvegarde en plusieurs parties ».'; }, 8000);
+        try { await dl.save({ filename: 'catalogue-pieces-sauvegarde.json', data: JSON.stringify(parts) }); } finally { clearTimeout(wait); }
+        $('bkmsg').textContent = 'Sauvegarde proposée au téléchargement (' + parts.length + ' pièces).';
+      } catch (e) {
+        $('bkmsg').textContent = (e && e.code === 'declined') ? 'Téléchargement annulé.' : 'Échec du téléchargement (' + ((e && e.code) || 'erreur') + '). Utilise « Sauvegarde en plusieurs parties ».';
+      }
+    };
+  } catch (e) {}
+})();
+
+// Restaurer depuis un fichier : le contenu est placé dans la zone de texte
+$('fileimp').addEventListener('change', function () {
+  const f = this.files && this.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = function () { $('bk').value = String(r.result); $('bkmsg').textContent = 'Fichier chargé. Appuie sur « Importer le texte collé ».'; };
+  r.readAsText(f);
+});
+$('q').addEventListener('input', function () {
+  clearTimeout(timer);
+  timer = setTimeout(function () { delId = null; limit = 50; render(); }, 150);
+});
+render();
+</script>
+</body>
+</html>
